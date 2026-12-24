@@ -28,7 +28,7 @@ The flow is the standard disaggregated setup
 `python scripts/prepare_data.py --dataset sharegpt` writes
 `cache/dataset/sharegpt_train.jsonl`, which the recipe points at.
 
-When replacing ShareGPT, [check the loss mask](../sections/basic_usage/data_preparation.md#check-the-loss-mask)
+When replacing ShareGPT, [check the loss mask](/basic_usage/data_preparation#check-the-loss-mask)
 with `deepseek-v4` on rows that quote role or end-of-turn markers.
 
 ## Capture servers (GPUs 0-3)

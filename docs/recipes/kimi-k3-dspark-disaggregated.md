@@ -123,7 +123,7 @@ The rendezvous variables are cleared because cluster base images sometimes
 inject a partial multi-node environment; SpecForge intentionally rejects that
 instead of guessing which world the four trainer ranks should join.
 
-For raw conversations, [check the loss mask](../sections/basic_usage/data_preparation.md#check-the-loss-mask)
+For raw conversations, [check the loss mask](/basic_usage/data_preparation#check-the-loss-mask)
 with `kimi-k3-thinking` on a tool-use example. The pre-tokenized smoke fixture
 below supplies its own mask and bypasses template parsing.
 

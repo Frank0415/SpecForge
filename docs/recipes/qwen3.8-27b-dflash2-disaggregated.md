@@ -78,7 +78,7 @@ file from `cache/dataset/sharegpt_train.jsonl`. The measured corpus held about
 1.07M conversations with a mean of 4.5k tokens and its 90th percentile at
 `data.max_length: 8192`.
 
-If you regenerate the corpus, [check the loss mask](../sections/basic_usage/data_preparation.md#check-the-loss-mask)
+If you regenerate the corpus, [check the loss mask](/basic_usage/data_preparation#check-the-loss-mask)
 on multi-turn rows. The `qwen3.5` parser can skip historical answers when
 the tokenizer omits their thinking header.
 

@@ -719,7 +719,7 @@ python scripts/prepare_hidden_states.py -c examples/configs/offline/colocated/qw
 
 `--target-model-path` defaults to the run's `model.target_model_path`.
 Pass the run's template and length explicitly. See the
-[offline capture guide](sections/basic_usage/offline_capture.md#match-the-training-recipe)
+[offline capture guide](/basic_usage/offline_capture#match-the-training-recipe)
 before reusing a feature directory.
 `--draft /configs/eagle3.yaml` captures for the default objective and loss only.
 `-c` and `--draft` are mutually exclusive. The
