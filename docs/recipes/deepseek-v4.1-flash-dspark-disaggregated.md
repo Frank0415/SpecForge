@@ -89,6 +89,10 @@ python scripts/regenerate_train_data.py \
 Rows whose reasoning runs past `--max-tokens` have no answer and land in the
 `_error` file.
 
+Before capture, [check the loss mask](../sections/basic_usage/data_preparation.md#check-the-loss-mask)
+with `deepseek-v4.1-thinking` on a regenerated row. Verify that the selected
+tokens include the answer after the reasoning.
+
 ## Capture server (four GPUs)
 
 ```bash
