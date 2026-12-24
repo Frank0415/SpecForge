@@ -1376,7 +1376,8 @@ class MooncakeFeatureStore(FeatureStore):
             key = self._tkey(sample_id, gen, name)
             if self._store_remove(key, force=force):
                 continue
-            if confirm_absent_on_failure and not self._store_exists(key):
+            # Only an explicit zero confirms absence. Error codes are inconclusive.
+            if confirm_absent_on_failure and self._store.is_exist(key) == 0:
                 continue  # already gone (freed remotely) counts as freed
             ok = False
         return ok
@@ -1414,11 +1415,13 @@ class MooncakeFeatureStore(FeatureStore):
             if self._still_leased_locked(sid, cur):
                 return
             self._freed.add((sid, handle.generation))  # immediate logical free
-            if self._try_physical_free(sid):
-                self._free_bookkeeping_locked(sid)
-            else:
-                # remote free deferred (lease) / failed -> gc() retries
-                self._release_pending.setdefault(sid, 0)
+            self._start_removal_locked(sid)
+
+    def _start_removal_locked(self, sample_id: str) -> None:
+        # Keep the retry even if the post-remove existence probe raises.
+        self._release_pending.setdefault(sample_id, 0)
+        if self._try_physical_free(sample_id):
+            self._free_bookkeeping_locked(sample_id)
 
     def _abort_locked(self, sample_id: str, *, reason: str = "aborted") -> None:
         gen = self._generation.get(sample_id)
@@ -1427,10 +1430,7 @@ class MooncakeFeatureStore(FeatureStore):
         for sid, inflight_gen in self._inflight_reads:
             if sid == sample_id:
                 self._freed.add((sid, inflight_gen))
-        if self._try_physical_free(sample_id):
-            self._free_bookkeeping_locked(sample_id)
-        else:
-            self._release_pending.setdefault(sample_id, 0)
+        self._start_removal_locked(sample_id)
 
     def abort(self, sample_id: str, *, reason: str = "aborted") -> None:
         with self._lock:

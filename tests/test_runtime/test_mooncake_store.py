@@ -1008,6 +1008,52 @@ class TestMooncakeFeatureStore(unittest.TestCase):
         self.assertFalse(_phys_resident(fake))
         self.assertIn((keys[0], True, -704), fake.codes)
 
+    def test_release_retains_cleanup_on_probe_failure(self):
+        fs = _store()
+        ref = fs.put(_tensors(), sample_id="s0", metadata=_meta())
+        _, handle = fs.get(ref)
+        fake = fs._store
+        fake.fail_remove = True
+        with mock.patch.object(fake, "is_exist", side_effect=OSError("probe failed")):
+            with self.assertRaisesRegex(OSError, "probe failed"):
+                fs.release(handle)
+        self.assertEqual(fs.health()["release_pending"], 1)
+        fake.fail_remove = False
+        self.assertEqual(fs.drain_pending_removals()["removed"], 1)
+        self.assertFalse(_phys_resident(fake))
+
+    def test_optimizer_ack_retains_cleanup_on_probe_failure(self):
+        fs = _store(retain_on_release=True)
+        ref = fs.put(_tensors(), sample_id="s0", metadata=_meta())
+        controller = DPAckController("run0", feature_store=fs)
+        controller.commit_samples("distributor", [ref])
+        fake = fs._store
+        fake.fail_remove = True
+        with mock.patch.object(fake, "is_exist", side_effect=OSError("probe failed")):
+            with self.assertRaisesRegex(RuntimeError, "OSError: probe failed"):
+                controller.ack_train_refs(
+                    "trainer", ["s0"], global_step=1, optimizer_durable=True
+                )
+        self.assertEqual(controller.status()["durable_acked"], 1)
+        self.assertEqual(fs.health()["release_pending"], 1)
+        self.assertTrue(_phys_resident(fake))
+        fake.fail_remove = False
+        controller.ack_train_refs("trainer", [], global_step=2, optimizer_durable=True)
+        self.assertEqual(fs.health()["release_pending"], 0)
+        self.assertFalse(_phys_resident(fake))
+
+    def test_abort_unknown_probe_status_does_not_confirm_absence(self):
+        fs = _store()
+        fs.put(_tensors(), sample_id="s0", metadata=_meta())
+        fake = fs._store
+        fake.fail_remove = True
+        with mock.patch.object(fake, "is_exist", return_value=-1):
+            fs.abort("s0")
+        self.assertEqual(fs.health()["release_pending"], 1)
+        fake.fail_remove = False
+        self.assertEqual(fs.drain_pending_removals()["removed"], 1)
+        self.assertFalse(_phys_resident(fake))
+
     def test_optimizer_ack_forces_only_durable_samples(self):
         class ForceAwareFake(_FakeMooncakeStore):
             def __init__(self):
