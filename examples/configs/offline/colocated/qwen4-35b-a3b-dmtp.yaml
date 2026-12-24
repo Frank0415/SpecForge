@@ -14,7 +14,7 @@ draft: specforge/config/draft/presets/qwen4-35b-a3b-dmtp.yaml
 #     allow_new: [mtp_fusion]
 
 data:
-  hidden_states_path: ./cache/hidden_states/qwen4-35b-a3b-dmtp
+  hidden_states_path: ./cache/hidden_states/qwen4-35b-a3b-dmtp-native
   max_length: 4096
   # Pass --chat-template qwen4 --max-length 4096 --trust-remote-code during capture.
   chat_template: qwen4

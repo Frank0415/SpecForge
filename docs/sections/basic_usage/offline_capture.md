@@ -9,6 +9,19 @@ they do not need a capture server or a local ModelRunner. The preparation client
 does not import SGLang or load target model weights. It still needs the target's
 config/tokenizer and the same draft config used for training.
 
+## Match the training recipe
+
+The client builds `input_ids` and `loss_mask` before sending IDs to the
+capture server. With `-c RUN.yaml`, it reads the target and capture plan from
+the recipe. Pass `--chat-template` and `--max-length` separately. They default
+to `llama3` and `2048` even with `-c`. For preformatted text also pass
+`--is-preformatted`. Enable `--trust-remote-code` only for a target whose
+tokenizer code you trust.
+
+[Check the loss mask](data_preparation.md#check-the-loss-mask) on a small
+sample first. The trainer reads the saved mask. Changing its YAML cannot
+repair a capture made with the wrong template.
+
 ## Start the services
 
 Use an SGLang environment with the native APIs described in the
@@ -84,7 +97,10 @@ this worker count is independent of server TP size.
 Rerun the same command to skip completed files. Changing the batch size or CPU
 worker count preserves sample IDs. Keep dataset contents/order, preprocessing,
 strategy, target, draft config, and file-group size unchanged when resuming;
-use a new output directory for a different dataset or capture configuration.
+the client skips existing `.ckpt` and `.ckpt.gz` files by index. After changing
+the template, length or dataset, capture into a fresh, empty `--output-path`
+and point `data.hidden_states_path` at it. Clearing the tokenization cache alone
+leaves the old feature files in place.
 
 Writes use temporary files and atomic rename. The client waits for writes to
 finish before releasing temporary Mooncake objects, and attempts cleanup on

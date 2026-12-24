@@ -425,7 +425,7 @@ python scripts/prepare_hidden_states.py \
     --output-path ./cache/hidden_states/qwen3-8b-dflash-preformatted \
     --chat-template qwen \
     --is-preformatted \
-    --max-length 2048
+    --max-length 3072
 ```
 
 The preparation world size only parallelizes capture. The subsequent offline

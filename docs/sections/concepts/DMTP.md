@@ -232,6 +232,25 @@ Then train offline with `specforge train` pointing `data.hidden_states_path` at
 `./cache/hidden_states/qwen3.6-27b-dmtp` and `draft` at
 `specforge/config/draft/presets/qwen3.6-27b-dmtp.yaml`.
 
+For the Qwen4-35B-A3B recipe, start a matching Qwen4 capture server and use
+structured conversations. The native `qwen4` encoder starts reasoning directly
+after `<think>`. The `qwen3.5` header expects a newline there and can leave
+the entire answer unsupervised. After reviewing the target's tokenizer code,
+capture into an empty directory with the following command.
+
+```bash
+python scripts/prepare_hidden_states.py \
+  -c examples/configs/offline/colocated/qwen4-35b-a3b-dmtp.yaml \
+  --server-urls http://127.0.0.1:30000 \
+  --data-path ./cache/dataset/train.jsonl \
+  --output-path ./cache/hidden_states/qwen4-35b-a3b-dmtp-native \
+  --chat-template qwen4 --max-length 4096 --trust-remote-code
+```
+
+Use the same directory for `data.hidden_states_path`. If you captured with
+another template, [regenerate the features](../basic_usage/offline_capture.md#match-the-training-recipe)
+before training.
+
 To warm-start a dual-anchor linear low-rank residual run from an existing
 canonical DFlash2 checkpoint (preserving its backbone, convolutions, context
 projection, and selector while initializing only `mtp_fusion`), see

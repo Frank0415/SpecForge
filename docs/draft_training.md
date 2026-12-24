@@ -711,12 +711,16 @@ carry what its objective and loss read (for example `target_last_hidden_states`
 for `loss: {terms: {token: {kind: kl}}}`):
 
 ```bash
-python scripts/prepare_hidden_states.py -c /configs/run.yaml \
+python scripts/prepare_hidden_states.py -c examples/configs/offline/colocated/qwen3-8b-dflash.yaml \
   --server-urls http://localhost:30000 \
-  --data-path /data/train.jsonl --output-path /data/canonical-features
+  --chat-template qwen --max-length 3072 \
+  --data-path /data/train.jsonl --output-path ./cache/hidden_states/qwen3-8b-dflash-sharegpt
 ```
 
 `--target-model-path` defaults to the run's `model.target_model_path`.
+Pass the run's template and length explicitly. See the
+[offline capture guide](sections/basic_usage/offline_capture.md#match-the-training-recipe)
+before reusing a feature directory.
 `--draft /configs/eagle3.yaml` captures for the default objective and loss only.
 `-c` and `--draft` are mutually exclusive. The
 canonical YAML selects the architecture, capture layers and output schema.
