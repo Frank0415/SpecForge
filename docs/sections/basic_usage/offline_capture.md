@@ -16,7 +16,8 @@ capture server. With `-c RUN.yaml`, it reads the target and capture plan from
 the recipe. Pass `--chat-template` and `--max-length` separately. They default
 to `llama3` and `2048` even with `-c`. For preformatted text also pass
 `--is-preformatted`. Enable `--trust-remote-code` only for a target whose
-tokenizer code you trust.
+tokenizer code you trust. The offline script does not read
+`data.train_only_last_turn` and uses the preprocessing default of `false`.
 
 [Check the loss mask](data_preparation.md#check-the-loss-mask) on a small
 sample first. The trainer reads the saved mask. Changing its YAML cannot
@@ -26,8 +27,10 @@ repair a capture made with the wrong template.
 
 Use an SGLang environment with the native APIs described in the
 [plugin installation guide](https://github.com/sgl-project/SpecForge/blob/main/plugins/sglang-spec-capture/README.md), and
-install the current plugin there. Use the SGLang commit pinned in `pyproject.toml`; released 0.5.23
-still lacks the capture APIs. The server and SpecForge client may use the same
+install the current plugin there. See `SGLANG_COMMIT` in
+`.github/workflows/test.yaml` for the CI version. Check any additional
+[DMTP capture requirements](../concepts/DMTP.md#offline-preparation-and-training)
+for your target. The server and SpecForge client may use the same
 environment with a compatible Mooncake wheel, or separate environments.
 
 For a single-host TCP example, start a Mooncake master in a separate terminal:

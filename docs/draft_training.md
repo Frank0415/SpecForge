@@ -714,7 +714,8 @@ for `loss: {terms: {token: {kind: kl}}}`):
 python scripts/prepare_hidden_states.py -c examples/configs/offline/colocated/qwen3-8b-dflash.yaml \
   --server-urls http://localhost:30000 \
   --chat-template qwen --max-length 3072 \
-  --data-path /data/train.jsonl --output-path ./cache/hidden_states/qwen3-8b-dflash-sharegpt
+  --data-path ./cache/dataset/sharegpt_train.jsonl \
+  --output-path ./cache/hidden_states/qwen3-8b-dflash-sharegpt
 ```
 
 `--target-model-path` defaults to the run's `model.target_model_path`.

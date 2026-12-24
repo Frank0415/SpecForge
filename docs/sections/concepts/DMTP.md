@@ -232,8 +232,19 @@ Then train offline with `specforge train` pointing `data.hidden_states_path` at
 `./cache/hidden_states/qwen3.6-27b-dmtp` and `draft` at
 `specforge/config/draft/presets/qwen3.6-27b-dmtp.yaml`.
 
-For the Qwen4-35B-A3B recipe, start a matching Qwen4 capture server and use
-structured conversations. The native `qwen4` encoder starts reasoning directly
+For Qwen4-35B-A3B, first verify that the SGLang build supports
+`--return-aux-hidden-state-source post_next_hc_mix` and MTP capture together.
+The CI revision `c19e9c7d` lacks the source option. The client rejects a
+server that omits it. In the server example above, keep the MTP and auxiliary
+capture flags, including `--disable-radix-cache`, and use these target settings.
+
+```text
+--model-path Qwen/Qwen4-35B-A3B
+--return-aux-hidden-state-layer-ids 0 10 20 30 39
+--return-aux-hidden-state-source post_next_hc_mix
+```
+
+Use structured conversations. The native `qwen4` encoder starts reasoning directly
 after `<think>`. The `qwen3.5` header expects a newline there and can leave
 the entire answer unsupervised. After reviewing the target's tokenizer code,
 capture into an empty directory with the following command.
