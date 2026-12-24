@@ -16,7 +16,8 @@ draft: specforge/config/draft/presets/qwen4-35b-a3b-dmtp.yaml
 data:
   hidden_states_path: ./cache/hidden_states/qwen4-35b-a3b-dmtp
   max_length: 4096
-  chat_template: qwen3.5
+  # Pass --chat-template qwen4 --max-length 4096 --trust-remote-code during capture.
+  chat_template: qwen4
   cache_dir: ./cache
 
 training:
