@@ -101,6 +101,11 @@ the capture server.
 
 ### `data`: choose exactly one training source
 
+[Check the loss mask](../../docs/sections/basic_usage/data_preparation.md#check-the-loss-mask)
+when adapting a recipe. For offline data, pass `--chat-template` and
+`--max-length` explicitly to `scripts/prepare_hidden_states.py` even with
+`-c`. Editing these fields at training time cannot change saved masks.
+
 | Field | Default | What to write |
 | --- | --- | --- |
 | `data.train_data_path` | `""` | Raw conversation/preformatted JSON or JSONL sent to the online capture producer. |

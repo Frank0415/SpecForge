@@ -220,13 +220,35 @@ You should prepare the dataset in JSONL format (one JSON object per line). A min
 {
     "id": "xxxx",
     "conversations": [
-        {
-            "role": "user | assistant",
-            "content": "The message content"
-        }
+        {"role": "user", "content": "What is 2 + 2?"},
+        {"role": "assistant", "content": "4"}
     ]
 }
 ```
+
+#### Check the loss mask
+
+Before a long run, decode the tokens selected by the loss mask on a few rows
+with the target tokenizer. In particular, check a multi-turn example and a row
+that quotes the target's chat format.
+
+Most text parsers locate assistant spans in the rendered string, even for
+structured conversations. A quoted assistant header in a user or tool message
+can put that text in the loss. A literal end-of-turn marker in an answer can
+drop the rest of the answer. Check both the start and end of the selected text.
+Setting `train_only_last_turn` only narrows the matched spans.
+
+- With `qwen3.5`, the assistant header includes `<think>` and a newline.
+  Historical replies rendered without that header can be absent from the mask
+  even when `train_only_last_turn` is false.
+- For Qwen4, use structured messages with `qwen4` or `qwen4-non-thinking`.
+  These use the tokenizer's segment boundaries. Preformatted Qwen4 text still
+  uses pattern matching.
+- If quoted delimiters change the selected text, set those rows aside. Online
+  runs can instead use `data.prompts_path` with independently prepared
+  `input_ids` and a same-length binary `loss_mask` on each JSONL row. Select
+  only one data source. Rotate any explicit `data.cache_key` when changing
+  the input or template.
 
 #### Multi-turn reasoning, tool calling, and per-row controls (e.g., Qwen4)
 
@@ -343,7 +365,7 @@ loss mask.
 # data:
 #   train_data_path: ./your_preformatted_dataset.jsonl
 #   is_preformatted: true
-#   chat_template: llama3
+#   chat_template: qwen
 specforge train --config ./my-eagle3-disaggregated.yaml
 ```
 
@@ -391,14 +413,17 @@ weighting). Capture layers and output feature names are resolved from that
 complete draft. Options that change the required teacher features, such as
 DFlash's `objective_options.teacher_metrics`, are set in the run file.
 
+For the preformatted ChatML example above, keep the same Qwen server and
+use a separate output directory. Pass the template explicitly even with `-c`.
+
 ```bash
 python scripts/prepare_hidden_states.py \
     --server-urls http://127.0.0.1:30000 \
-    --target-model-path meta-llama/Llama-3.1-8B-Instruct \
-    --draft specforge/config/draft/presets/llama3-8B-eagle3.yaml \
+    --target-model-path Qwen/Qwen3-8B \
+    --draft specforge/config/draft/presets/qwen3-8b-dflash.yaml \
     --data-path ./your_preformatted_dataset.jsonl \
-    --output-path ./cache/hidden_states/llama3.1-8b-eagle3 \
-    --chat-template llama3 \
+    --output-path ./cache/hidden_states/qwen3-8b-dflash-preformatted \
+    --chat-template qwen \
     --is-preformatted \
     --max-length 2048
 ```

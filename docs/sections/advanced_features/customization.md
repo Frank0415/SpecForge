@@ -49,6 +49,10 @@ data:
   max_length: 4096
 ```
 
+Test the template on a user message quoting the assistant header and an
+answer quoting the end-of-turn token. [Check the loss mask](../basic_usage/data_preparation.md#check-the-loss-mask)
+to confirm that only the intended tokens are selected.
+
 The server capture runtime accepts text input only. VLM training, including
 `qwen2_5_vl`, is not supported. Attention backends are a closed,
 strategy-specific set:

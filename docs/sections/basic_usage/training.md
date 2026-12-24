@@ -372,6 +372,9 @@ Set exactly one data source:
   and `loss_mask`;
 - `data.hidden_states_path` for precomputed offline feature checkpoints.
 
+[Check the loss mask](data_preparation.md#check-the-loss-mask) before switching
+datasets or templates. Offline training reads the mask saved during capture.
+
 The checked-in examples are the canonical starting points:
 
 | Strategy | Category | Config |
