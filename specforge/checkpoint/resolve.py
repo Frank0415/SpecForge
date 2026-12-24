@@ -112,7 +112,7 @@ def resolve_checkpoint_path(source, *, cache_dir=None, config_only=False):
     return path
 
 
-def resolve_directory(source, *, cache_dir=None, config_only=False):
+def resolve_directory(source, *, cache_dir=None, config_only=False, extra_patterns=()):
     path = Path(str(source).removeprefix("file://")).expanduser()
     if path.exists():
         return path
@@ -127,7 +127,13 @@ def resolve_directory(source, *, cache_dir=None, config_only=False):
             allow_patterns=(
                 ["config.json"]
                 if config_only
-                else ["*.json", "*.safetensors", "*.bin", "training_state.pt"]
+                else [
+                    "*.json",
+                    "*.safetensors",
+                    "*.bin",
+                    "training_state.pt",
+                    *extra_patterns,
+                ]
             ),
         )
     )

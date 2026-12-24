@@ -15,6 +15,17 @@ from specforge.checkpoint.resolve import resolve_directory, target_configuration
 from specforge.checkpoint.tensors import TensorStore
 from specforge.checkpoint.weight_plan import _QUANTIZED_DTYPES, _validate_unquantized
 
+_TEMPLATE_DIRS = ("chat_templates", "additional_chat_templates")
+_TOKENIZER_ASSETS = (
+    "chat_template.jinja",
+    *(f"{folder}/*.jinja" for folder in _TEMPLATE_DIRS),
+    "merges.txt",
+    "vocab.txt",
+    "tokenizer.model",
+    "spiece.model",
+    "sentencepiece.bpe.model",
+)
+
 
 def require(condition, message):
     if not condition:
@@ -23,7 +34,7 @@ def require(condition, message):
 
 def export_native(config, state, target, output, *, copy_target=False):
     require(target is not None, "native export requires --target-model")
-    source = resolve_directory(target)
+    source = resolve_directory(target, extra_patterns=_TOKENIZER_ASSETS)
     payload = json.loads((source / "config.json").read_text())
     text = target_configuration(source)
     native = resolve_native_target(config, text)
@@ -151,7 +162,7 @@ def write_native(
                 and not file.name.endswith(".index.json")
             ):
                 shutil.copy2(file, staging / file.name)
-            elif file.is_dir() and file.name == "chat_templates":
+            elif file.is_dir() and file.name in _TEMPLATE_DIRS:
                 shutil.copytree(file, staging / file.name)
         (staging / "model.safetensors.index.json").write_text(
             json.dumps({"metadata": {}, "weight_map": weight_map}, indent=2) + "\n"
